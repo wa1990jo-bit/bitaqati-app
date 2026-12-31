@@ -20,14 +20,18 @@
 </head>
 <body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-4">
 
-  <div class="card-box w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl text-center relative">
-    <!-- زر تبديل الثيم (فاتح / غامق) -->
+  <!-- ===================== 1. واجهة عرض البطاقة ===================== -->
+  <div id="cardView" class="card-box w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl text-center relative">
+    <!-- أزرار التحكم أعلى البطاقة -->
     <button onclick="toggleTheme()" id="themeToggle" class="theme-btn absolute top-4 left-4 bg-slate-800 text-xs font-bold px-3 py-1.5 rounded-full hover:opacity-80 transition">
       ☀️ فاتح
     </button>
+    <button onclick="openBuilder()" class="theme-btn absolute top-4 right-4 bg-slate-800 text-xs font-bold px-3 py-1.5 rounded-full hover:opacity-80 transition">
+      ⚙️ إنشاء بطاقة
+    </button>
 
     <!-- الشعار / الصورة -->
-    <div class="w-24 h-24 mx-auto mt-2 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 p-1 mb-4 shadow-lg">
+    <div class="w-24 h-24 mx-auto mt-6 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 p-1 mb-4 shadow-lg">
       <img id="logo" src="" alt="الشعار" class="w-full h-full object-cover rounded-full bg-slate-800" />
     </div>
 
@@ -47,16 +51,72 @@
     <div class="divider-border mt-7 pt-6 border-t border-slate-800 flex flex-col items-center">
       <p class="bio-text text-xs text-slate-400 mb-3">امسح الرمز لمشاركة البطاقة</p>
       <div class="bg-white p-3 rounded-2xl shadow">
-        <img id="qr" src="" alt="QR Code" class="w-32 h-32" />
+        <img id="qr" src="" alt="QR Code" class="w-36 h-36" />
       </div>
     </div>
 
     <p class="footer-text text-[11px] text-slate-500 mt-6 font-medium">صُنع بواسطة <span class="text-emerald-500 font-bold">بطاقتي | Bitaqati</span></p>
   </div>
 
+  <!-- ===================== 2. لوحة إنشاء بطاقة عميل ===================== -->
+  <div id="builderView" class="hidden card-box w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-xl font-extrabold text-emerald-400">⚙️ إنشاء بطاقة عميل</h2>
+      <button onclick="closeBuilder()" class="text-xs bg-slate-800 px-3 py-1.5 rounded-full hover:bg-slate-700">رجوع للعرض</button>
+    </div>
+
+    <div class="space-y-3 text-right text-sm">
+      <div>
+        <label class="block text-slate-400 mb-1">اسم الشخص أو المحل *</label>
+        <input id="inName" type="text" placeholder="مثال: كافيه السعادة" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">الوصف المختصر</label>
+        <input id="inBio" type="text" placeholder="قهوة مختصة • حلويات • تبوك" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">رقم الجوال / الواتساب (مع رمز الدولة)</label>
+        <input id="inPhone" type="tel" placeholder="966500000000" dir="ltr" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-left focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">رابط الشعار (اختياري)</label>
+        <input id="inLogo" type="url" placeholder="https://..." dir="ltr" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-left focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">رابط الموقع على خرائط قوقل (اختياري)</label>
+        <input id="inMap" type="url" placeholder="https://maps.google.com/..." dir="ltr" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-left focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">رابط المنيو أو المتجر (اختياري)</label>
+        <input id="inMenu" type="url" placeholder="https://..." dir="ltr" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-left focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">رابط سناب شات أو إنستغرام (اختياري)</label>
+        <input id="inSocial" type="url" placeholder="https://snapchat.com/..." dir="ltr" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-left focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <button onclick="generateCard()" class="w-full mt-2 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 font-bold text-white shadow-lg hover:opacity-90 transition">
+        🚀 توليد رابط العميل ورمز QR
+      </button>
+    </div>
+
+    <!-- نتيجة التوليد -->
+    <div id="resultBox" class="hidden mt-6 pt-5 border-t border-slate-800 text-center">
+      <p class="text-xs text-emerald-400 font-bold mb-2">تم تجهيز بطاقة العميل بنجاح ✅</p>
+      <div class="bg-white p-3 rounded-2xl inline-block mb-3 shadow">
+        <img id="resQr" src="" alt="QR" class="w-36 h-36" />
+      </div>
+      <div class="flex gap-2">
+        <input id="resUrl" type="text" readonly dir="ltr" class="flex-1 bg-slate-800 text-xs px-3 py-2 rounded-xl border border-slate-700" />
+        <button onclick="copyGeneratedUrl()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl">نسخ</button>
+      </div>
+      <a id="openPreviewBtn" href="#" target="_blank" class="block mt-3 text-xs text-slate-300 underline">معاينة بطاقة العميل في صفحة جديدة</a>
+    </div>
+  </div>
+
   <script>
-    // ======== عدّل بيانات العميل هنا فقط ========
-    const CONFIG = {
+    // ======== 1. البيانات الافتراضية (تقدر تعدلها للطريقة الثانية) ========
+    const DEFAULT_CONFIG = {
       name: "بطاقتي للبطاقات الرقمية",
       phone: "+966500000000",
       bio: "كل روابطك في لمسة وحدة • للأفراد والشركات",
@@ -69,29 +129,111 @@
         { label: "👻 حساب سناب شات", url: "https://snapchat.com", primary: false }
       ]
     };
-    // ===========================================
 
-    document.getElementById("name").textContent = CONFIG.name;
-    document.getElementById("bio").textContent = CONFIG.bio;
-    document.getElementById("logo").src = CONFIG.logo;
+    let CURRENT_CONFIG = DEFAULT_CONFIG;
 
-    const linksDiv = document.getElementById("links");
-    CONFIG.links.forEach(item => {
-      const a = document.createElement("a");
-      a.href = item.url;
-      a.target = "_blank";
-      a.className = item.primary
-        ? "block w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition bg-emerald-600 hover:bg-emerald-500 text-white shadow"
-        : "link-default block w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition bg-slate-800 hover:bg-slate-700";
-      a.textContent = item.label;
-      linksDiv.appendChild(a);
-    });
+    // ======== 2. قراءة بيانات العميل من الرابط إن وُجدت ========
+    function loadConfigFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("create")) {
+        openBuilder();
+        return;
+      }
 
-    // توليد QR تلقائي للرابط الحالي
-    const currentUrl = encodeURIComponent(window.location.href);
-    document.getElementById("qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${currentUrl}`;
+      if (params.has("d")) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(params.get("d")))));
+          const links = [];
+          if (decoded.p) {
+            const cleanPhone = decoded.p.replace(/[^0-9]/g, "");
+            links.push({ label: "💬 تواصل عبر واتساب", url: `https://wa.me/${cleanPhone}`, primary: true });
+            links.push({ label: "📞 اتصال مباشر", url: `tel:+${cleanPhone}`, primary: false });
+          }
+          if (decoded.m) links.push({ label: "📍 الموقع على الخريطة", url: decoded.m, primary: false });
+          if (decoded.u) links.push({ label: "📄 عرض المنيو / المتجر", url: decoded.u, primary: false });
+          if (decoded.s) links.push({ label: "👻 حساب التواصل الاجتماعي", url: decoded.s, primary: false });
 
-    // تبديل الثيم بين الغامق والفاتح
+          CURRENT_CONFIG = {
+            name: decoded.n || "بطاقة رقمية",
+            bio: decoded.b || "",
+            phone: decoded.p || "",
+            logo: decoded.l || `https://via.placeholder.com/200/0f172a/10b981?text=${encodeURIComponent((decoded.n || "B").charAt(0))}`,
+            links
+          };
+        } catch (e) {
+          console.error("Invalid card data", e);
+        }
+      }
+      renderCard();
+    }
+
+    // ======== 3. عرض البطاقة ========
+    function renderCard() {
+      document.title = CURRENT_CONFIG.name + " | بطاقتي";
+      document.getElementById("name").textContent = CURRENT_CONFIG.name;
+      document.getElementById("bio").textContent = CURRENT_CONFIG.bio;
+      document.getElementById("logo").src = CURRENT_CONFIG.logo;
+
+      const linksDiv = document.getElementById("links");
+      linksDiv.innerHTML = "";
+      CURRENT_CONFIG.links.forEach(item => {
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.target = "_blank";
+        a.className = item.primary
+          ? "block w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition bg-emerald-600 hover:bg-emerald-500 text-white shadow"
+          : "link-default block w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition bg-slate-800 hover:bg-slate-700";
+        a.textContent = item.label;
+        linksDiv.appendChild(a);
+      });
+
+      const currentUrl = encodeURIComponent(window.location.href);
+      document.getElementById("qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${currentUrl}`;
+    }
+
+    // ======== 4. وظائف لوحة الإنشاء ========
+    function openBuilder() {
+      document.getElementById("cardView").classList.add("hidden");
+      document.getElementById("builderView").classList.remove("hidden");
+    }
+
+    function closeBuilder() {
+      document.getElementById("builderView").classList.add("hidden");
+      document.getElementById("cardView").classList.remove("hidden");
+      renderCard();
+    }
+
+    function generateCard() {
+      const n = document.getElementById("inName").value.trim();
+      if (!n) { alert("الرجاء إدخال اسم الشخص أو المحل"); return; }
+      const payload = {
+        n,
+        b: document.getElementById("inBio").value.trim(),
+        p: document.getElementById("inPhone").value.trim(),
+        l: document.getElementById("inLogo").value.trim(),
+        m: document.getElementById("inMap").value.trim(),
+        u: document.getElementById("inMenu").value.trim(),
+        s: document.getElementById("inSocial").value.trim()
+      };
+
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const finalUrl = `${baseUrl}?d=${encodeURIComponent(encoded)}`;
+
+      document.getElementById("resUrl").value = finalUrl;
+      document.getElementById("resQr").src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(finalUrl)}`;
+      document.getElementById("openPreviewBtn").href = finalUrl;
+      document.getElementById("resultBox").classList.remove("hidden");
+    }
+
+    function copyGeneratedUrl() {
+      const input = document.getElementById("resUrl");
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      alert("تم نسخ رابط العميل بنجاح!");
+    }
+
+    // ======== 5. الثيم وحفظ جهة الاتصال ========
     function toggleTheme() {
       const body = document.body;
       const btn = document.getElementById("themeToggle");
@@ -99,9 +241,8 @@
       btn.textContent = body.classList.contains("light-theme") ? "🌙 غامق" : "☀️ فاتح";
     }
 
-    // تنزيل ملف جهة اتصال vCard
     function saveContact() {
-      const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${CONFIG.name}\nTEL;TYPE=CELL:${CONFIG.phone}\nNOTE:${CONFIG.bio}\nEND:VCARD`;
+      const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${CURRENT_CONFIG.name}\nTEL;TYPE=CELL:${CURRENT_CONFIG.phone}\nNOTE:${CURRENT_CONFIG.bio}\nEND:VCARD`;
       const blob = new Blob([vcard], { type: "text/vcard" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -110,6 +251,8 @@
       a.click();
       URL.revokeObjectURL(url);
     }
+
+    loadConfigFromUrl();
   </script>
 </body>
 </html>
