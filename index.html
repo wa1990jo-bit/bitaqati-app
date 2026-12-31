@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بطاقتي | البطاقة الرقمية الذكية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Tajawal', sans-serif; transition: background-color 0.3s, color 0.3s; }
+    body.light-theme { background-color: #f8fafc; color: #0f172a; }
+    body.light-theme .card-box { background-color: #ffffff; border-color: #e2e8f0; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08); }
+    body.light-theme .bio-text { color: #475569; }
+    body.light-theme .link-default { background-color: #f1f5f9; color: #0f172a; }
+    body.light-theme .link-default:hover { background-color: #e2e8f0; }
+    body.light-theme .divider-border { border-color: #e2e8f0; }
+    body.light-theme .footer-text { color: #94a3b8; }
+    body.light-theme .theme-btn { background-color: #e2e8f0; color: #0f172a; }
+  </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-4">
+
+  <div class="card-box w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl text-center relative">
+    <!-- زر تبديل الثيم (فاتح / غامق) -->
+    <button onclick="toggleTheme()" id="themeToggle" class="theme-btn absolute top-4 left-4 bg-slate-800 text-xs font-bold px-3 py-1.5 rounded-full hover:opacity-80 transition">
+      ☀️ فاتح
+    </button>
+
+    <!-- الشعار / الصورة -->
+    <div class="w-24 h-24 mx-auto mt-2 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 p-1 mb-4 shadow-lg">
+      <img id="logo" src="" alt="الشعار" class="w-full h-full object-cover rounded-full bg-slate-800" />
+    </div>
+
+    <!-- الاسم والوصف -->
+    <h1 id="name" class="text-2xl font-extrabold"></h1>
+    <p id="bio" class="bio-text text-slate-400 text-sm mt-1 mb-5"></p>
+
+    <!-- زر حفظ جهة الاتصال مباشرة في الجوال -->
+    <button onclick="saveContact()" class="w-full mb-4 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:opacity-90 text-white font-bold text-sm shadow-md transition">
+      👤 حفظ جهة الاتصال في جوالك
+    </button>
+
+    <!-- أزرار التواصل السريع -->
+    <div id="links" class="space-y-2.5"></div>
+
+    <!-- قسم QR -->
+    <div class="divider-border mt-7 pt-6 border-t border-slate-800 flex flex-col items-center">
+      <p class="bio-text text-xs text-slate-400 mb-3">امسح الرمز لمشاركة البطاقة</p>
+      <div class="bg-white p-3 rounded-2xl shadow">
+        <img id="qr" src="" alt="QR Code" class="w-32 h-32" />
+      </div>
+    </div>
+
+    <p class="footer-text text-[11px] text-slate-500 mt-6 font-medium">صُنع بواسطة <span class="text-emerald-500 font-bold">بطاقتي | Bitaqati</span></p>
+  </div>
+
+  <script>
+    // ======== عدّل بيانات العميل هنا فقط ========
+    const CONFIG = {
+      name: "بطاقتي للبطاقات الرقمية",
+      phone: "+966500000000",
+      bio: "كل روابطك في لمسة وحدة • للأفراد والشركات",
+      logo: "https://via.placeholder.com/200/0f172a/10b981?text=Bitaqati",
+      links: [
+        { label: "💬 تواصل عبر واتساب", url: "https://wa.me/966500000000", primary: true },
+        { label: "📞 اتصال مباشر", url: "tel:+966500000000", primary: false },
+        { label: "📍 الموقع على الخريطة", url: "https://maps.google.com", primary: false },
+        { label: "📄 عرض المنيو / الباقات", url: "https://example.com", primary: false },
+        { label: "👻 حساب سناب شات", url: "https://snapchat.com", primary: false }
+      ]
+    };
+    // ===========================================
+
+    document.getElementById("name").textContent = CONFIG.name;
+    document.getElementById("bio").textContent = CONFIG.bio;
+    document.getElementById("logo").src = CONFIG.logo;
+
+    const linksDiv = document.getElementById("links");
+    CONFIG.links.forEach(item => {
+      const a = document.createElement("a");
+      a.href = item.url;
+      a.target = "_blank";
+      a.className = item.primary
+        ? "block w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition bg-emerald-600 hover:bg-emerald-500 text-white shadow"
+        : "link-default block w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition bg-slate-800 hover:bg-slate-700";
+      a.textContent = item.label;
+      linksDiv.appendChild(a);
+    });
+
+    // توليد QR تلقائي للرابط الحالي
+    const currentUrl = encodeURIComponent(window.location.href);
+    document.getElementById("qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${currentUrl}`;
+
+    // تبديل الثيم بين الغامق والفاتح
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.getElementById("themeToggle");
+      body.classList.toggle("light-theme");
+      btn.textContent = body.classList.contains("light-theme") ? "🌙 غامق" : "☀️ فاتح";
+    }
+
+    // تنزيل ملف جهة اتصال vCard
+    function saveContact() {
+      const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${CONFIG.name}\nTEL;TYPE=CELL:${CONFIG.phone}\nNOTE:${CONFIG.bio}\nEND:VCARD`;
+      const blob = new Blob([vcard], { type: "text/vcard" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "contact.vcf";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
